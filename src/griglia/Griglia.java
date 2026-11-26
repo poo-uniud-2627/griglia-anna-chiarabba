@@ -13,33 +13,56 @@ import java.util.List;
  * Non cambiate le intestazioni dei metodi (nome, parametri, tipo restituito) né quella della classe.
  */
 public class Griglia<T> {
-    // scrivete qui i campi che vi servono
+    private final int righe;
+    private final int colonne;
+    private final List<T> caselle;
 
     /**
      * Una griglia con tutte le caselle vuote. Se righe < 1 o colonne < 1 lancia IllegalArgumentException.
      */
     public Griglia(int righe, int colonne) {
-        // scrivete qui
+        if (righe < 1) {
+            throw new IllegalArgumentException(
+                "Le righe sono minori di 1"
+            );
+        }
+        if (colonne < 1) {
+            throw new IllegalArgumentException(
+                "Le colonne sono minori di 1"
+            );
+        }
+        this.righe = righe;
+        this.colonne = colonne;
+        this.caselle = new ArrayList<>();
+        for (int i = 0; i < righe*colonne; i++) {
+            caselle.add(null);
+        }
     }
 
     /** Quante righe ha la griglia. */
     public int getRighe() {
-        return 0; // scrivete qui
+        return righe;
     }
 
     /** Quante colonne ha la griglia. */
     public int getColonne() {
-        return 0; // scrivete qui
+        return colonne;
     }
 
     /** Vero se la casella (riga, colonna) è dentro la griglia. */
     public boolean isDentro(int riga, int colonna) {
-        return false; // scrivete qui
+        return riga < this.righe && riga >= 0 && colonna < this.colonne && colonna >= 0;
     }
 
     /** Il valore nella casella, null se è vuota. Se la casella è fuori lancia IllegalArgumentException. */
     public T get(int riga, int colonna) {
-        return null; // scrivete qui
+        if (!isDentro(riga, colonna)) {
+            throw new IllegalArgumentException(
+                "La casella è fuori dalla griglia"
+            );
+        }
+
+        return caselle.get(riga * colonne + colonna);
     }
 
     /**
@@ -47,22 +70,45 @@ public class Griglia<T> {
      * lancia IllegalArgumentException e non cambia niente.
      */
     public void metti(int riga, int colonna, T valore) {
-        // scrivete qui
+        if (!isDentro(riga, colonna)) {
+            throw new IllegalArgumentException(
+                "La casella è fuori dalla griglia"
+            );
+        }
+
+        if (valore == null) {
+            throw new IllegalArgumentException(
+                "Il valore è null"
+            );
+        }
+
+        caselle.set(riga * colonne + colonna, valore);
     }
 
     /** Svuota la casella (se era già vuota non cambia niente). Se è fuori lancia IllegalArgumentException. */
     public void svuota(int riga, int colonna) {
-        // scrivete qui
+        if (!isDentro(riga, colonna)) {
+            throw new IllegalArgumentException(
+                "La casella è fuori dalla griglia"
+            );
+        }
+
+        caselle.set(riga * colonne + colonna, null);
     }
 
     /** Vero se la casella è vuota. Se è fuori lancia IllegalArgumentException. */
     public boolean isVuota(int riga, int colonna) {
-        return true; // scrivete qui
+        return this.get(riga, colonna) == null;
     }
 
     /** Vero se nessuna casella è vuota. */
     public boolean isPiena() {
-        return false; // scrivete qui
+        for (int i = 0; i < caselle.size(); i++) {
+            if (caselle.get(i) == null) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**
@@ -71,7 +117,19 @@ public class Griglia<T> {
      * griglia. Se la riga è fuori lancia IllegalArgumentException.
      */
     public List<T> riga(int riga) {
-        return null; // scrivete qui
+        if (riga >= this.righe || riga < 0) {
+            throw new IllegalArgumentException(
+                "La riga è fuori dalla griglia"
+            );
+        }
+
+        List<T> valoriRiga = new ArrayList<>();
+
+        for (int c = 0; c < colonne; c++) {
+            valoriRiga.add(this.get(riga, c));
+        }
+
+        return valoriRiga;
     }
 
     /**
@@ -79,7 +137,19 @@ public class Griglia<T> {
      * per riga. Se la colonna è fuori lancia IllegalArgumentException.
      */
     public List<T> colonna(int colonna) {
-        return null; // scrivete qui
+        if (colonna >= this.colonne || colonna < 0) {
+            throw new IllegalArgumentException(
+                "La colonna è fuori dalla griglia"
+            );
+        }
+
+        List<T> valoriColonna = new ArrayList<>();
+
+        for (int r = 0; r < righe; r++) {
+            valoriColonna.add(this.get(r, colonna));
+        }
+
+        return valoriColonna;
     }
 
     /**
@@ -88,7 +158,42 @@ public class Griglia<T> {
      * (righe - 1, colonne - 1) e quella da (0, colonne - 1) a (righe - 1, 0).
      */
     public List<List<T>> linee() {
-        return null; // scrivete qui
+        List<List<T>> tutte = new ArrayList<>();
+        for (int r = 0; r < righe; r++) {
+            tutte.add(riga(r));
+        }
+
+        for (int c = 0; c < colonne; c++) {
+            tutte.add(colonna(c));
+        }
+
+        if (righe == colonne) {
+            List<T> diagonale1 = new ArrayList<>();
+            List<T> diagonale2 = new ArrayList<>();
+            for (int r = 0; r < righe; r++) {
+                diagonale1.add(this.get(r, r));
+                diagonale2.add(this.get(r, colonne - 1 - r));
+            }
+            tutte.add(diagonale1);
+            tutte.add(diagonale2);
+        }
+
+        return tutte;
+    }
+
+    private boolean isTris(List<T> linea) {
+        T primo = linea.get(0);
+        if (primo == null) {
+            return false;
+        }
+
+        for (int i = 1; i < linea.size(); i++) {
+            if (!primo.equals(linea.get(i))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -99,7 +204,12 @@ public class Griglia<T> {
      * Esempio: in una Griglia<Segno>, tris() è il segno che ha fatto tris, o null se nessuno l'ha fatto.
      */
     public T tris() {
-        return null; // scrivete qui
+        for (List<T> linea : linee()) {
+            if (isTris(linea)) {
+                return linea.get(0);
+            }
+        }
+        return null;
     }
 
 
